@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiply or Divide? – Reasoning Quiz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #081b2e;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #b108d2;
+  }
+  .page-sub {
+    font-size: 0.95rem;
+    color: #6b7280;
+    margin-top: 0.3rem;
+  }
+
+  .questions-container {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Card */
+  .card {
+    background: #95bbf1;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 1.75rem;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .card.answered-correct { border-color: #22c55e; }
+  .card.answered-wrong   { border-color: #ef4444; }
+
+  .card-num {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #092ff0;
+    margin-bottom: 0.5rem;
+  }
+  .question-text {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 0.65rem; }
+
+  .option-btn {
+    background: #e1e2e3;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    font-size: 1rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.45;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #6366f1;
+    background: #eef2ff;
+    transform: translateX(3px);
+  }
+  .option-btn .op     { font-weight: 700; color: #4f46e5; }
+  .option-btn .result { color: #475569; }
+
+  .option-btn.correct { border-color: #22c55e; background: #f0fdf4; }
+  .option-btn.correct .op { color: #16a34a; }
+  .option-btn.wrong   { border-color: #ef4444; background: #fef2f2; }
+  .option-btn.wrong .op { color: #dc2626; }
+  .option-btn:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .feedback.wrong-fb   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .feedback strong { display: block; margin-bottom: 0.2rem; }
+
+  /* Submit row */
+  .submit-row {
+    max-width: 680px;
+    margin: 0.5rem auto 0;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: #bb07f6;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.5s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .submit-btn.ready {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .submit-btn.ready:hover { background: #e558ef; }
+
+  /* Score card */
+  .score-card {
+    max-width: 680px;
+    margin: 1.5rem auto 0;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 2rem;
+    text-align: center;
+    display: none;
+  }
+  .score-card.show { display: block; }
+  .score-emoji  { font-size: 3.5rem; margin-bottom: 0.5rem; }
+  .score-number { font-size: 3rem; font-weight: 800; color: #4f46e5; }
+  .score-label  { font-size: 1rem; color: #475569; margin-bottom: 0.25rem; }
+  .score-sub    { font-size: 0.95rem; color: #64748b; margin-bottom: 1.5rem; }
+  .retry-btn {
+    padding: 0.85rem 2.5rem;
+    background: #4f46e5;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #4338ca; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-title">🧮 Multiply or Divide?</div>
+  <div class="page-sub">For each question, choose the operation that gives the right answer — and understand why.</div>
+</div>
+
+<div class="questions-container" id="questionsContainer"></div>
+
+<div class="submit-row" style="margin-top:1.5rem;">
+  <button class="submit-btn" id="submitBtn" onclick="showScore()">See My Score →</button>
+</div>
+
+<div class="score-card" id="scoreCard">
+  <div class="score-emoji" id="scoreEmoji"></div>
+  <div class="score-number" id="scoreNumber"></div>
+  <div class="score-label">correct answers</div>
+  <div class="score-sub" id="scoreSub"></div>
+  <button class="retry-btn" onclick="startQuiz()">🔄 Try Again</button>
+</div>
+
+<script>
+const questions = [
+  {
+    scenario: "A bookshelf holds 12 books per shelf.<br>You have 200 books.<br< How many shelves do you need?",
+    options: [
+      { op: "Divide 200 ÷ 12", result: "to find how many shelves are needed for all the books", correct: true },
+      { op: "Multiply 200 × 12", result: "to find the total capacity if you had 200 shelves", correct: false },
+      { op: "Divide 12 ÷ 200", result: "to find what fraction of a shelf a single book takes", correct: false },
+      { op: "Multiply 12 × 200", result: "to find the total number of books across 200 shelves", correct: false },
+    ],
+    explanation: "You divide the total books by the shelf capacity to find how many shelves are needed.<br>Division answers: <em>how many groups of this size fit in the total?</em>"
+  },
+  {
+    scenario: "A bag holds 6 apples.<br>You have 8 bags. <br>How many apples do you have in total?",
+    options: [
+      { op: "Multiply 8 × 6", result: "to find the total number of apples across all bags", correct: true },
+      { op: "Divide 8 ÷ 6", result: "to find how many full bags you can fill with 8 apples", correct: false },
+      { op: "Divide 6 ÷ 8", result: "to find how many apples go in each of 8 equal portions", correct: false },
+      { op: "Multiply 6 × 8", result: "to find the number of bags if each apple came in 8 varieties", correct: false },
+    ],
+    explanation: "You multiply the number of bags by the apples per bag to get the total.<br>Multiplication answers: <em>what is the total when you combine equal groups?</em>"
+  },
+  {
+    scenario: "180 students are going on a trip.<br>Each bus holds 45 students. <br>How many buses are needed?",
+    options: [
+      { op: "Divide 180 ÷ 45", result: "to find how many buses are needed to carry all students", correct: true },
+      { op: "Multiply 180 × 45", result: "to find the total seats if you had 180 buses", correct: false },
+      { op: "Divide 45 ÷ 180", result: "to find what fraction of a bus each student uses", correct: false },
+      { op: "Multiply 45 × 180", result: "to find the capacity needed for 180 full buses", correct: false },
+    ],
+    explanation: "You divide the total students by how many fit in one bus.<br>Division answers: <em>how many buses does this total split into?</em>"
+  },
+  {
+    scenario: "A crate holds 24 bottles.<br>You need to store 300 bottles.<br>How many crates do you need?",
+    options: [
+      { op: "Divide 300 ÷ 24", result: "to find how many crates are needed to hold all the bottles", correct: true },
+      { op: "Multiply 300 × 24", result: "to find the total bottles if you had 300 full crates", correct: false },
+      { op: "Divide 24 ÷ 300", result: "to find what portion of a crate one bottle occupies", correct: false },
+      { op: "Multiply 24 × 300", result: "to find the total capacity across 300 crates", correct: false },
+    ],
+    explanation: "You divide the total bottles by the crate capacity.<br>Whenever you split a total into fixed-size groups, division is the operation you need."
+  },
+  {
+    scenario: "A classroom has 6 rows of desks with 8 desks in each row.<br>How many desks are there in total?",
+    options: [
+      { op: "Multiply 6 × 8", result: "to find the total number of desks in the classroom", correct: true },
+      { op: "Divide 6 ÷ 8", result: "to find how many rows fit if you had only 6 desks total", correct: false },
+      { op: "Divide 8 ÷ 6", result: "to find how many desks go in each row if 8 are shared equally", correct: false },
+      { op: "Multiply 8 × 6", result: "to find how many rows of 8 you need for 6 classrooms", correct: false },
+    ],
+    explanation: "You multiply the number of rows by the desks per row.<br>When you have equal-sized groups and want the total, you multiply."
+  },
+  {
+    scenario: "A farmer packs 9 eggs per box.<br>He has 15 boxes. <br>How many eggs does he have in total?",
+    options: [
+      { op: "Multiply 15 × 9", result: "to find the total number of eggs across all boxes", correct: true },
+      { op: "Divide 15 ÷ 9", result: "to find how many full boxes you can fill with 15 eggs", correct: false },
+      { op: "Divide 9 ÷ 15", result: "to find the fraction of a box that each single egg represents", correct: false },
+      { op: "Multiply 9 × 15", result: "to find how many eggs are needed to fill 9 crates of 15", correct: false },
+    ],
+    explanation: "You multiply the number of boxes by the eggs per box to get the total.<br>Multiplication is used when you have equal groups and need the overall amount."
+  }
+];
+
+let answered = []; // tracks which questions have been answered
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  answered = new Array(questions.length).fill(false);
+  document.getElementById('scoreCard').classList.remove('show');
+  document.getElementById('submitBtn').classList.remove('ready');
+
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = `card-${qi}`;
+
+    const opts = shuffle(q.options);
+
+    card.innerHTML = `
+      <div class="card-num">Question ${qi + 1} of ${questions.length}</div>
+      <div class="question-text">${q.scenario}</div>
+      <div class="options" id="opts-${qi}">
+        ${opts.map((opt, oi) => `
+          <button class="option-btn" id="opt-${qi}-${oi}" onclick="selectAnswer(${qi}, ${opt.correct}, this, '${escStr(q.explanation)}')">
+            <span class="op">${opt.op}</span> <span class="result">— ${opt.result}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}"></div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escStr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function selectAnswer(qi, isCorrect, clickedBtn, explanation) {
+  if (answered[qi]) return;
+  answered[qi] = true;
+
+  // Disable & highlight all options in this card
+  const optsBtns = document.querySelectorAll(`#opts-${qi} .option-btn`);
+  optsBtns.forEach(btn => {
+    btn.disabled = true;
+    // Check if this is the correct option by looking at the op text
+    const opText = btn.querySelector('.op').textContent;
+    const match = questions[qi].options.find(o => o.op === opText);
+    if (match && match.correct) btn.classList.add('correct');
+  });
+  if (!isCorrect) clickedBtn.classList.add('wrong');
+
+  // Card border
+  const card = document.getElementById(`card-${qi}`);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.className = `feedback ${isCorrect ? 'correct-fb' : 'wrong-fb'} show`;
+  fb.innerHTML = `<strong>${isCorrect ? '✅ Correct!' : '❌ Not quite.'}</strong>${explanation}`;
+
+  // Check if all answered
+  if (answered.every(Boolean)) {
+    document.getElementById('submitBtn').classList.add('ready');
+    document.getElementById('submitBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function showScore() {
+  const score = answered.reduce((acc, _, qi) => {
+    // Find if the answer given was correct by checking card classes
+    const card = document.getElementById(`card-${qi}`);
+    return acc + (card.classList.contains('answered-correct') ? 1 : 0);
+  }, 0);
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  let emoji, sub;
+  if (pct === 100)    { emoji = '🏆'; sub = 'Perfect score! You clearly understand when to multiply and when to divide.'; }
+  else if (pct >= 66) { emoji = '🎉'; sub = 'Great work! You have a solid grasp of multiply vs divide reasoning.'; }
+  else if (pct >= 33) { emoji = '💪'; sub = 'Good effort! Review the explanations above and give it another try.'; }
+  else                { emoji = '📚'; sub = 'Keep practising! Read each explanation carefully and try again.'; }
+
+  document.getElementById('scoreEmoji').textContent = emoji;
+  document.getElementById('scoreNumber').textContent = `${score} / ${total}`;
+  document.getElementById('scoreSub').textContent = sub;
+
+  const sc = document.getElementById('scoreCard');
+  sc.classList.add('show');
+  sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+startQuiz();
+</script>
+</body>
+</html>
